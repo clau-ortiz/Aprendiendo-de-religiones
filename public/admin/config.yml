@@ -1,0 +1,77 @@
+# =========================================================================
+# Configuración del panel de contenido (Decap CMS)
+# El contenido se guarda como archivos Markdown en tu repositorio de GitHub.
+# =========================================================================
+
+backend:
+  name: github
+  repo: TU-USUARIO/TU-REPOSITORIO   # <-- CAMBIA esto (ej. claudia/aprendiendo-religiones)
+  branch: main
+
+# Carpeta donde se suben las imágenes desde el panel
+media_folder: "public/img/uploads"
+public_folder: "/img/uploads"
+
+# Idioma del panel
+locale: "es"
+
+# Vista previa del sitio al editar (opcional)
+site_url: https://aprendiendodereligiones.com
+display_url: https://aprendiendodereligiones.com
+
+collections:
+  # ----------------------------- BLOG -----------------------------
+  - name: "blog"
+    label: "Artículos"
+    label_singular: "Artículo"
+    folder: "src/content/blog"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{titulo}} — {{fecha}}"
+    sortable_fields: ['fecha', 'titulo']
+    fields:
+      - { name: "titulo", label: "Título", widget: "string" }
+      - { name: "resumen", label: "Resumen (para tarjetas y buscadores)", widget: "text" }
+      - { name: "fecha", label: "Fecha de publicación", widget: "datetime", format: "YYYY-MM-DD" }
+      - name: "ruta"
+        label: "Ruta temática"
+        widget: "select"
+        options:
+          - { label: "Orígenes de lo divino", value: "origenes" }
+          - { label: "El alma y el más allá", value: "mas-alla" }
+          - { label: "Ritual y símbolo", value: "ritual" }
+          - { label: "Textos y traducción", value: "textos" }
+      - { name: "portada", label: "Imagen de portada", widget: "image", required: false }
+      - { name: "minutos", label: "Minutos de lectura", widget: "number", default: 5, value_type: "int", min: 1 }
+      - { name: "borrador", label: "Borrador (no se publica)", widget: "boolean", default: false }
+      - { name: "body", label: "Contenido", widget: "markdown" }
+
+  # --------------------------- EPISODIOS ---------------------------
+  - name: "episodios"
+    label: "Videos"
+    label_singular: "Video"
+    folder: "src/content/episodios"
+    create: true
+    slug: "{{slug}}"
+    summary: "{{titulo}} — {{fecha}}"
+    sortable_fields: ['fecha', 'numero', 'titulo']
+    fields:
+      - { name: "titulo", label: "Título", widget: "string" }
+      - { name: "resumen", label: "Resumen (para tarjetas y buscadores)", widget: "text" }
+      - { name: "fecha", label: "Fecha de publicación", widget: "datetime", format: "YYYY-MM-DD" }
+      - name: "ruta"
+        label: "Ruta temática"
+        widget: "select"
+        options:
+          - { label: "Orígenes de lo divino", value: "origenes" }
+          - { label: "El alma y el más allá", value: "mas-alla" }
+          - { label: "Ritual y símbolo", value: "ritual" }
+          - { label: "Textos y traducción", value: "textos" }
+      - name: "youtubeId"
+        label: "ID del video de YouTube"
+        widget: "string"
+        hint: "Solo el ID, no la URL completa. En youtube.com/watch?v=ABC123 el ID es ABC123"
+      - { name: "numero", label: "Número de episodio", widget: "number", required: false, value_type: "int" }
+      - { name: "duracion", label: "Duración (ej. 14:22)", widget: "string", required: false }
+      - { name: "borrador", label: "Borrador (no se publica)", widget: "boolean", default: false }
+      - { name: "body", label: "Descripción / notas del episodio", widget: "markdown", required: false }

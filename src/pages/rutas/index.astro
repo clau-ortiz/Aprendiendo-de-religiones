@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { rutas } from '../../rutas';
+
+const posts = await getCollection('blog', (c) => !c.data.borrador);
+const eps = await getCollection('episodios', (c) => !c.data.borrador);
+const conteo = (slug: string) =>
+  posts.filter((p) => p.data.ruta === slug).length +
+  eps.filter((e) => e.data.ruta === slug).length;
+---
+
+<Base titulo="Rutas temáticas" descripcion="Recorridos ordenados por tema para entender religión comparada paso a paso.">
+  <section>
+    <div class="wrap">
+      <div class="sec-head reveal in">
+        <div>
+          <p class="eyebrow">Cómo navegar</p>
+          <h2 class="display">Rutas temáticas</h2>
+        </div>
+        <p>Elige un tema y recórrelo en orden, combinando videos y artículos.</p>
+      </div>
+      <div class="tracks">
+        {rutas.map((r) => (
+          <a class="track reveal" href={`/rutas/${r.slug}/`}>
+            <span class="no">{r.no}</span>
+            <h3>{r.nombre}</h3>
+            <p>{r.descripcion}</p>
+            <div class="count">{conteo(r.slug)} contenidos →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

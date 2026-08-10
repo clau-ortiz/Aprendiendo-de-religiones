@@ -1,0 +1,197 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { rutas } from '../rutas';
+
+const publicado = (c: any) => !c.data.borrador;
+
+const posts = (await getCollection('blog', publicado)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+const episodios = (await getCollection('episodios', publicado)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+
+const ultimosPosts = posts.slice(0, 3);
+const destacado = episodios[0]; // episodio más reciente
+
+// conteos por ruta (para el bloque de rutas)
+const conteo = (slug: string) =>
+  posts.filter((p) => p.data.ruta === slug).length +
+  episodios.filter((e) => e.data.ruta === slug).length;
+---
+
+<Base
+  titulo="Ideas antiguas, explicadas para hoy"
+  descripcion="Religión comparada sin dogma: videos y artículos para entender cómo distintas culturas han imaginado lo sagrado, con rigor y curiosidad."
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal in">
+        <p class="eyebrow">Religión comparada · sin dogma</p>
+        <h1 class="display">Ideas antiguas,<br />explicadas para <em>hoy</em>.</h1>
+        <p class="lead">
+          Un espacio para entender cómo distintas culturas han imaginado lo
+          sagrado — con rigor, curiosidad y sin tomar partido.
+        </p>
+        <div class="hero-actions">
+          <a href="/episodios/" class="btn btn-primary">Ver los videos</a>
+          <a href="/blog/" class="btn btn-ghost">Explorar artículos</a>
+        </div>
+        <div class="hero-meta">
+          <div><b>{episodios.length}</b>episodios publicados</div>
+          <div><b>{rutas.length}</b>rutas temáticas</div>
+          <div><b>Semanal</b>nuevo contenido</div>
+        </div>
+      </div>
+      <div class="sigil reveal in">
+        <svg viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <g class="ring r3" stroke="#d9d6cd" stroke-width="1">
+            <circle cx="200" cy="200" r="190" /><circle cx="200" cy="200" r="150" />
+          </g>
+          <g class="ring" stroke="#3b4a8a" stroke-width="1.2">
+            <circle cx="200" cy="200" r="120" />
+            <g stroke-width="1">
+              <path d="M200 80 L200 320 M80 200 L320 200" />
+              <path d="M115 115 L285 285 M285 115 L115 285" />
+            </g>
+          </g>
+          <g class="ring r2" stroke="#a6842b" stroke-width="1.2">
+            <circle cx="200" cy="200" r="78" />
+            <polygon points="200,130 260,235 140,235" />
+            <polygon points="200,270 140,165 260,165" />
+          </g>
+          <circle cx="200" cy="200" r="30" fill="#e9ebf4" stroke="#3b4a8a" />
+          <circle cx="200" cy="200" r="6" fill="#a6842b" />
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- RUTAS -->
+  <section id="tracks">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">Cómo navegar</p>
+          <h2 class="display">Rutas temáticas</h2>
+        </div>
+        <p>Cada ruta agrupa videos y artículos en un orden pensado para entender de a poco, sin necesidad de saber nada antes.</p>
+      </div>
+      <div class="tracks">
+        {rutas.map((r) => (
+          <a class="track reveal" href={`/rutas/${r.slug}/`}>
+            <span class="no">{r.no}</span>
+            <h3>{r.nombre}</h3>
+            <p>{r.descripcion}</p>
+            <div class="count">{conteo(r.slug)} contenidos →</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO DESTACADO -->
+  {destacado && (
+    <section id="video" class="video-band">
+      <div class="wrap video-grid">
+        <a class="player reveal" href={`/episodios/${destacado.id}/`}>
+          <div class="thumb">
+            <img src={`https://i.ytimg.com/vi/${destacado.data.youtubeId}/maxresdefault.jpg`} alt="" loading="lazy" />
+            <div class="play-btn">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="vid-label">
+            {destacado.data.numero ? `EP. ${String(destacado.data.numero).padStart(2, '0')} · ` : ''}
+            {destacado.data.titulo}{destacado.data.duracion ? ` · ${destacado.data.duracion}` : ''}
+          </span>
+        </a>
+        <div class="reveal">
+          <p class="eyebrow">Episodio destacado</p>
+          <h2>{destacado.data.titulo}</h2>
+          <p>{destacado.data.resumen}</p>
+          <div class="hero-actions">
+            <a href={`/episodios/${destacado.id}/`} class="btn btn-primary">Ver episodio</a>
+            <a href="/episodios/" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.3)">Todos los videos</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- BLOG -->
+  <section id="blog">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">Lo último</p>
+          <h2 class="display">Del blog</h2>
+        </div>
+        <a href="/blog/" class="btn btn-ghost">Ver todos los artículos</a>
+      </div>
+      {ultimosPosts.length > 0 ? (
+        <div class="cards">
+          {ultimosPosts.map((p) => (
+            <Card
+              href={`/blog/${p.id}/`}
+              titulo={p.data.titulo}
+              resumen={p.data.resumen}
+              ruta={p.data.ruta}
+              fecha={p.data.fecha}
+              minutos={p.data.minutos}
+              portada={p.data.portada}
+            />
+          ))}
+        </div>
+      ) : (
+        <div class="empty">Aún no hay artículos publicados. Los que crees en el panel aparecerán aquí.</div>
+      )}
+    </div>
+  </section>
+
+  <!-- FRANJA SEO/CMS -->
+  <section id="about" class="soft-band">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <p class="eyebrow">Bajo el capó</p>
+          <h2 class="display">Pensado para publicar seguido</h2>
+        </div>
+        <p>El diseño es solo la mitad. La otra mitad es que subir un video o un artículo te tome minutos, no horas.</p>
+      </div>
+      <div class="info-grid">
+        <div class="info-card reveal">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <h4>SEO desde la base</h4>
+          <p>Metadatos, datos estructurados, sitemap y URLs limpias por artículo — para que Google entienda cada pieza.</p>
+        </div>
+        <div class="info-card reveal">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+          <h4>Video sin fricción</h4>
+          <p>Pegas el ID de YouTube y la ficha del episodio se arma sola: reproductor, miniatura y ruta enlazada.</p>
+        </div>
+        <div class="info-card reveal">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          <h4>Escribir es fácil</h4>
+          <p>Editor visual con rutas, etiquetas y portada. Programas la fecha y se publica solo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section id="suscribir" class="cta-band">
+    <div class="wrap reveal">
+      <p class="eyebrow">Sin spam, solo ideas</p>
+      <h2 class="display">Un concepto religioso nuevo, cada semana</h2>
+      <p>Recibe el episodio y el artículo de la semana en tu correo. Cancelas cuando quieras.</p>
+      <form class="subscribe" onsubmit="event.preventDefault(); this.querySelector('button').textContent='¡Listo!';">
+        <input type="email" placeholder="tu@correo.com" aria-label="Correo electrónico" required />
+        <button class="btn btn-primary" type="submit">Suscribirme</button>
+      </form>
+    </div>
+  </section>
+</Base>

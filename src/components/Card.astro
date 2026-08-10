@@ -1,0 +1,38 @@
+---
+import { rutaPorSlug } from '../rutas';
+
+export interface Props {
+  href: string;
+  titulo: string;
+  resumen: string;
+  ruta: string;
+  fecha: Date;
+  minutos?: number;
+  duracion?: string;
+  portada?: string;   // imagen para blog
+  youtubeId?: string; // si viene, usa la miniatura de YouTube
+}
+
+const { href, titulo, resumen, ruta, fecha, minutos, duracion, portada, youtubeId } = Astro.props;
+const nombreRuta = rutaPorSlug(ruta)?.nombre ?? ruta;
+const cover = youtubeId
+  ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+  : portada;
+const fechaFmt = fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+
+<a class="card reveal" href={href}>
+  <div class="cover">
+    {cover && <img src={cover} alt="" loading="lazy" />}
+    <span class="tag">{nombreRuta}</span>
+  </div>
+  <div class="body">
+    <h3>{titulo}</h3>
+    <p class="excerpt">{resumen}</p>
+    <div class="meta">
+      {duracion ? <span>{duracion}</span> : <span>{minutos} min</span>}
+      <span class="dot"></span>
+      <span>{fechaFmt}</span>
+    </div>
+  </div>
+</a>

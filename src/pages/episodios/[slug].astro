@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import YouTube from '../../components/YouTube.astro';
+import { rutaPorSlug } from '../../rutas';
+
+export async function getStaticPaths() {
+  const eps = await getCollection('episodios', (c) => !c.data.borrador);
+  return eps.map((e) => ({ params: { slug: e.id }, props: { ep: e } }));
+}
+
+const { ep } = Astro.props;
+const { Content } = await render(ep);
+const d = ep.data;
+const ruta = rutaPorSlug(d.ruta);
+const fechaFmt = d.fecha.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// Datos estructurados de video para Google
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: d.titulo,
+  description: d.resumen,
+  uploadDate: d.fecha.toISOString(),
+  thumbnailUrl: [`https://i.ytimg.com/vi/${d.youtubeId}/maxresdefault.jpg`],
+  embedUrl: `https://www.youtube-nocookie.com/embed/${d.youtubeId}`,
+  contentUrl: `https://www.youtube.com/watch?v=${d.youtubeId}`,
+};
+---
+
+<Base titulo={d.titulo} descripcion={d.resumen} tipo="article"
+      imagen={`https://i.ytimg.com/vi/${d.youtubeId}/maxresdefault.jpg`}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+  <article>
+    <div class="wrap">
+      <header class="article-head reveal in">
+        <p class="eyebrow">
+          <a href={`/rutas/${d.ruta}/`}>{ruta?.nombre ?? d.ruta}</a>
+        </p>
+        <h1>{d.titulo}</h1>
+        <p class="lead">{d.resumen}</p>
+        <div class="meta">
+          {d.numero && <><span>Episodio {d.numero}</span><span class="dot"></span></>}
+          {d.duracion && <><span>{d.duracion}</span><span class="dot"></span></>}
+          <span>{fechaFmt}</span>
+        </div>
+      </header>
+
+      <YouTube id={d.youtubeId} titulo={d.titulo} />
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>

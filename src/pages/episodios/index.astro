@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+
+const eps = (await getCollection('episodios', (c) => !c.data.borrador)).sort(
+  (a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf()
+);
+---
+
+<Base titulo="Videos" descripcion="Todos los episodios en video: explicaciones accesibles de conceptos religiosos y espirituales.">
+  <section>
+    <div class="wrap">
+      <div class="sec-head reveal in">
+        <div>
+          <p class="eyebrow">Videos</p>
+          <h2 class="display">Todos los episodios</h2>
+        </div>
+        <p>{eps.length} episodio{eps.length === 1 ? '' : 's'} publicado{eps.length === 1 ? '' : 's'}.</p>
+      </div>
+      {eps.length > 0 ? (
+        <div class="cards">
+          {eps.map((e) => (
+            <Card href={`/episodios/${e.id}/`} titulo={e.data.titulo} resumen={e.data.resumen}
+                  ruta={e.data.ruta} fecha={e.data.fecha} duracion={e.data.duracion} youtubeId={e.data.youtubeId} />
+          ))}
+        </div>
+      ) : (
+        <div class="empty">Aún no hay episodios. Crea el primero desde el panel en <code>/admin/</code>.</div>
+      )}
+    </div>
+  </section>
+</Base>

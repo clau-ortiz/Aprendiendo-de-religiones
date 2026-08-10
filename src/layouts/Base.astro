@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+
+export interface Props {
+  titulo: string;
+  descripcion: string;
+  imagen?: string;        // ruta absoluta a imagen para redes sociales
+  tipo?: 'website' | 'article';
+  canonical?: string;
+}
+
+const {
+  titulo,
+  descripcion,
+  imagen = '/img/og-default.jpg',
+  tipo = 'website',
+  canonical,
+} = Astro.props;
+
+const siteName = 'Aprendiendo de Religiones';
+const url = canonical ?? Astro.url.href;
+const imgAbs = new URL(imagen, Astro.site ?? Astro.url).href;
+---
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{titulo} · {siteName}</title>
+  <meta name="description" content={descripcion} />
+  <link rel="canonical" href={url} />
+
+  <!-- Open Graph / redes sociales -->
+  <meta property="og:type" content={tipo} />
+  <meta property="og:site_name" content={siteName} />
+  <meta property="og:title" content={titulo} />
+  <meta property="og:description" content={descripcion} />
+  <meta property="og:url" content={url} />
+  <meta property="og:image" content={imgAbs} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=Newsreader:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <slot name="head" />
+</head>
+<body>
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="/">
+        <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#3b4a8a" stroke-width="1.4" />
+          <circle cx="20" cy="20" r="9" stroke="#a6842b" stroke-width="1.4" />
+          <path d="M20 2v36M2 20h36" stroke="#14161a" stroke-width="1" />
+        </svg>
+        Aprendiendo de Religiones
+      </a>
+      <nav class="nav-links">
+        <a href="/rutas/">Rutas</a>
+        <a href="/episodios/">Videos</a>
+        <a href="/blog/">Artículos</a>
+        <a href="/sobre/">El proyecto</a>
+      </nav>
+      <a href="/#suscribir" class="nav-cta">Suscribirse</a>
+      <button class="burger" aria-label="Abrir menú" id="burger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-menu" id="mobileMenu">
+      <a href="/rutas/">Rutas</a>
+      <a href="/episodios/">Videos</a>
+      <a href="/blog/">Artículos</a>
+      <a href="/sobre/">El proyecto</a>
+      <a href="/#suscribir">Suscribirse</a>
+    </div>
+  </header>
+
+  <main>
+    <slot />
+  </main>
+
+  <footer class="site">
+    <div class="wrap foot">
+      <div>© {new Date().getFullYear()} {siteName} · Contenido educativo, no confesional</div>
+      <div style="display:flex;gap:20px">
+        <a href="#">YouTube</a><a href="#">Instagram</a><a href="/rss.xml">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Menú móvil
+    const b = document.getElementById('burger');
+    const m = document.getElementById('mobileMenu');
+    b?.addEventListener('click', () => m?.classList.toggle('open'));
+
+    // Reveal al hacer scroll
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

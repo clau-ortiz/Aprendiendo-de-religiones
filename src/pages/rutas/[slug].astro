@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import { rutas } from '../../rutas';
+
+export async function getStaticPaths() {
+  return rutas.map((r) => ({ params: { slug: r.slug }, props: { ruta: r } }));
+}
+
+const { ruta } = Astro.props;
+
+const posts = (await getCollection('blog', (c) => !c.data.borrador && c.data.ruta === ruta.slug))
+  .sort((a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf());
+const eps = (await getCollection('episodios', (c) => !c.data.borrador && c.data.ruta === ruta.slug))
+  .sort((a, b) => b.data.fecha.valueOf() - a.data.fecha.valueOf());
+
+const total = posts.length + eps.length;
+---
+
+<Base titulo={ruta.nombre} descripcion={ruta.descripcion}>
+  <section>
+    <div class="wrap">
+      <div class="sec-head reveal in">
+        <div>
+          <p class="eyebrow">Ruta {ruta.no}</p>
+          <h2 class="display">{ruta.nombre}</h2>
+        </div>
+        <p>{ruta.descripcion}</p>
+      </div>
+
+      {total === 0 && (
+        <div class="empty">Todavía no hay contenido en esta ruta. Pronto habrá videos y artículos.</div>
+      )}
+
+      {eps.length > 0 && (
+        <>
+          <p class="eyebrow reveal" style="margin:10px 0 18px">Videos</p>
+          <div class="cards" style="margin-bottom:40px">
+            {eps.map((e) => (
+              <Card href={`/episodios/${e.id}/`} titulo={e.data.titulo} resumen={e.data.resumen}
+                    ruta={e.data.ruta} fecha={e.data.fecha} duracion={e.data.duracion} youtubeId={e.data.youtubeId} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {posts.length > 0 && (
+        <>
+          <p class="eyebrow reveal" style="margin:10px 0 18px">Artículos</p>
+          <div class="cards">
+            {posts.map((p) => (
+              <Card href={`/blog/${p.id}/`} titulo={p.data.titulo} resumen={p.data.resumen}
+                    ruta={p.data.ruta} fecha={p.data.fecha} minutos={p.data.minutos} portada={p.data.portada} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>
